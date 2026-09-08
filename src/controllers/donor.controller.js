@@ -29,9 +29,11 @@ const getEligibility = async (req, res) => {
       eligible: result.eligible,
       reasons: result.reasons,
       profile: {
+        bloodGroup: profile.bloodGroup,
         age: profile.age,
         weight: profile.weight,
         lastDonationDate: profile.lastDonationDate,
+        isAvailable: profile.isAvailable,
       },
     });
   } catch (error) {

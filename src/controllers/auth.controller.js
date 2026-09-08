@@ -29,6 +29,7 @@ const register = async (req, res) => {
       city,
       pincode,
       hospital: role === "staff" ? hospital : undefined,
+      isApproved: role === "staff" ? false : true,
     });
 
     if (role === "donor") {
@@ -40,6 +41,13 @@ const register = async (req, res) => {
         });
       }
       await DonorProfile.create({ user: user._id, bloodGroup, age, weight });
+    }
+
+        if (role === "staff") {
+      return res.status(201).json({
+        message: "Staff registration submitted. An admin must approve your account before you can log in.",
+        user: { id: user._id, name: user.name, email: user.email, role: user.role },
+      });
     }
 
     const token = generateToken(user._id, user.role);
@@ -69,6 +77,10 @@ const login = async (req, res) => {
 
     if (!user.isActive) {
       return res.status(403).json({ message: "Account has been deactivated. Contact admin." });
+    }
+
+        if (user.role === "staff" && !user.isApproved) {
+      return res.status(403).json({ message: "Your staff account is pending admin approval." });
     }
 
     const isMatch = await comparePassword(password, user.password);
